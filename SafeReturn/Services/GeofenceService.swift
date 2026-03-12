@@ -34,6 +34,12 @@ final class GeofenceService: NSObject {
 
         setupLocationManager()
         Task { await startCLMonitor() }
+        startServiceSessionIfNeeded() // SR-14: iOS 18 CLServiceSession
+    }
+
+    /// Restores monitoring from persisted CoreData state — called on cold launch (SR-15).
+    func restoreMonitoringIfNeeded() {
+        restorePersistedGeofence()
     }
 
     func stopMonitoring() {

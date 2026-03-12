@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22757" systemVersion="23A344" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="NO" userDefinedModelVersionIdentifier="1.0">
+
+    <!-- SR-46: UserProfile — stores BVI user identity and preferences -->
+    <entity name="UserProfile" representedClassName="UserProfile" syncable="YES">
+        <attribute name="id"           optional="NO" attributeType="UUID"    usesScalarValueType="NO"/>
+        <attribute name="name"         optional="YES" attributeType="String"/>
+        <attribute name="createdAt"    optional="YES" attributeType="Date"   usesScalarValueType="NO"/>
+        <attribute name="onboardingCompletedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="preferredTTSRate"      optional="YES" attributeType="Float" defaultValueString="0.45" usesScalarValueType="YES"/>
+        <attribute name="bluetoothHearingAidEnabled" optional="YES" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="satelliteSosEnabled"   optional="YES" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="dataRetentionDays"     optional="YES" attributeType="Integer 32" defaultValueString="90" usesScalarValueType="YES"/>
+        <relationship name="safeLocation"  optional="YES" maxCount="1"  deletionRule="Cascade"  destinationEntity="SafeLocation"  inverseName="userProfile"  inverseEntity="SafeLocation"/>
+        <relationship name="contacts"      optional="YES" maxCount="0"  deletionRule="Cascade"  destinationEntity="EmergencyContact" inverseName="userProfile" inverseEntity="EmergencyContact"/>
+        <relationship name="incidents"     optional="YES" maxCount="0"  deletionRule="Cascade"  destinationEntity="IncidentLog"   inverseName="userProfile"  inverseEntity="IncidentLog"/>
+    </entity>
+
+    <!-- SR-46: SafeLocation — the user's defined safe area -->
+    <entity name="SafeLocation" representedClassName="SafeLocation" syncable="YES">
+        <attribute name="id"               optional="NO"  attributeType="UUID"    usesScalarValueType="NO"/>
+        <attribute name="name"             optional="YES" attributeType="String"/>
+        <attribute name="centerLatitude"   optional="NO"  attributeType="Double"  defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="centerLongitude"  optional="NO"  attributeType="Double"  defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="radiusMetres"     optional="NO"  attributeType="Double"  defaultValueString="200" usesScalarValueType="YES"/>
+        <attribute name="polygonData"      optional="YES" attributeType="Binary"/>
+        <attribute name="createdAt"        optional="YES" attributeType="Date"    usesScalarValueType="NO"/>
+        <attribute name="updatedAt"        optional="YES" attributeType="Date"    usesScalarValueType="NO"/>
+        <relationship name="userProfile"   optional="YES" maxCount="1"  deletionRule="Nullify"  destinationEntity="UserProfile"    inverseName="safeLocation"  inverseEntity="UserProfile"/>
+        <relationship name="timeWindows"   optional="YES" maxCount="0"  deletionRule="Cascade"  destinationEntity="TimeWindow"     inverseName="safeLocation"  inverseEntity="TimeWindow"/>
+    </entity>
+
+    <!-- SR-46: TimeWindow — permitted hours when monitoring is suppressed -->
+    <entity name="TimeWindow" representedClassName="TimeWindow" syncable="YES">
+        <attribute name="id"          optional="NO"  attributeType="UUID"    usesScalarValueType="NO"/>
+        <attribute name="startHour"   optional="NO"  attributeType="Integer 16" defaultValueString="9"  usesScalarValueType="YES"/>
+        <attribute name="startMinute" optional="NO"  attributeType="Integer 16" defaultValueString="0"  usesScalarValueType="YES"/>
+        <attribute name="endHour"     optional="NO"  attributeType="Integer 16" defaultValueString="17" usesScalarValueType="YES"/>
+        <attribute name="endMinute"   optional="NO"  attributeType="Integer 16" defaultValueString="0"  usesScalarValueType="YES"/>
+        <attribute name="monday"      optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="tuesday"     optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="wednesday"   optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="thursday"    optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="friday"      optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="saturday"    optional="NO"  attributeType="Boolean" defaultValueString="NO"  usesScalarValueType="YES"/>
+        <attribute name="sunday"      optional="NO"  attributeType="Boolean" defaultValueString="NO"  usesScalarValueType="YES"/>
+        <relationship name="safeLocation" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SafeLocation" inverseName="timeWindows" inverseEntity="SafeLocation"/>
+        <relationship name="exceptions"   optional="YES" maxCount="0" deletionRule="Cascade" destinationEntity="TimeWindowException" inverseName="timeWindow" inverseEntity="TimeWindowException"/>
+    </entity>
+
+    <!-- SR-46: TimeWindowException — one-off date overrides -->
+    <entity name="TimeWindowException" representedClassName="TimeWindowException" syncable="YES">
+        <attribute name="id"          optional="NO"  attributeType="UUID"   usesScalarValueType="NO"/>
+        <attribute name="date"        optional="NO"  attributeType="Date"   usesScalarValueType="NO"/>
+        <attribute name="reason"      optional="YES" attributeType="String"/>
+        <attribute name="monitoringEnabled" optional="NO" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <relationship name="timeWindow" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="TimeWindow" inverseName="exceptions" inverseEntity="TimeWindow"/>
+    </entity>
+
+    <!-- SR-46: EmergencyContact — primary and secondary contacts -->
+    <entity name="EmergencyContact" representedClassName="EmergencyContact" syncable="YES">
+        <attribute name="id"          optional="NO"  attributeType="UUID"    usesScalarValueType="NO"/>
+        <attribute name="name"        optional="YES" attributeType="String"/>
+        <attribute name="phoneNumber" optional="YES" attributeType="String"/>
+        <attribute name="email"       optional="YES" attributeType="String"/>
+        <attribute name="isPrimary"   optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="smsEnabled"  optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="callEnabled" optional="NO"  attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="createdAt"   optional="YES" attributeType="Date"    usesScalarValueType="NO"/>
+        <relationship name="userProfile" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="UserProfile" inverseName="contacts" inverseEntity="UserProfile"/>
+    </entity>
+
+    <!-- SR-46: IncidentLog — each geofence exit event -->
+    <entity name="IncidentLog" representedClassName="IncidentLog" syncable="YES">
+        <attribute name="id"           optional="NO"  attributeType="UUID"    usesScalarValueType="NO"/>
+        <attribute name="timestamp"    optional="YES" attributeType="Date"    usesScalarValueType="NO"/>
+        <attribute name="status"       optional="YES" attributeType="String"  defaultValueString="active"/>
+        <attribute name="resolvedAt"   optional="YES" attributeType="Date"    usesScalarValueType="NO"/>
+        <attribute name="notes"        optional="YES" attributeType="String"/>
+        <relationship name="userProfile"     optional="YES" maxCount="1" deletionRule="Nullify"  destinationEntity="UserProfile"     inverseName="incidents"      inverseEntity="UserProfile"/>
+        <relationship name="triggerLocation" optional="YES" maxCount="1" deletionRule="Cascade"  destinationEntity="GPSTrace"        inverseName="incidentTrigger" inverseEntity="GPSTrace"/>
+        <relationship name="gpsTraces"       optional="YES" maxCount="0" deletionRule="Cascade"  destinationEntity="GPSTrace"        inverseName="incident"       inverseEntity="GPSTrace"/>
+        <relationship name="notifications"   optional="YES" maxCount="0" deletionRule="Cascade"  destinationEntity="NotificationLog" inverseName="incident"       inverseEntity="NotificationLog"/>
+    </entity>
+
+    <!-- SR-46: GPSTrace — individual location fixes during an incident -->
+    <entity name="GPSTrace" representedClassName="GPSTrace" syncable="YES">
+        <attribute name="id"        optional="NO"  attributeType="UUID"   usesScalarValueType="NO"/>
+        <attribute name="latitude"  optional="NO"  attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="longitude" optional="NO"  attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="accuracy"  optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date"   usesScalarValueType="NO"/>
+        <relationship name="incident"        optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="IncidentLog" inverseName="gpsTraces"       inverseEntity="IncidentLog"/>
+        <relationship name="incidentTrigger" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="IncidentLog" inverseName="triggerLocation" inverseEntity="IncidentLog"/>
+    </entity>
+
+    <!-- SR-46: NotificationLog — SMS and call records per incident -->
+    <entity name="NotificationLog" representedClassName="NotificationLog" syncable="YES">
+        <attribute name="id"            optional="NO"  attributeType="UUID"   usesScalarValueType="NO"/>
+        <attribute name="type"          optional="YES" attributeType="String"/>
+        <attribute name="recipient"     optional="YES" attributeType="String"/>
+        <attribute name="sentAt"        optional="YES" attributeType="Date"   usesScalarValueType="NO"/>
+        <attribute name="status"        optional="YES" attributeType="String" defaultValueString="pending"/>
+        <attribute name="retryCount"    optional="NO"  attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="errorMessage"  optional="YES" attributeType="String"/>
+        <relationship name="incident" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="IncidentLog" inverseName="notifications" inverseEntity="IncidentLog"/>
+    </entity>
+
+    <elements>
+        <element name="UserProfile"          positionX="-63"  positionY="-18"  width="128" height="194"/>
+        <element name="SafeLocation"         positionX="160"  positionY="-18"  width="128" height="179"/>
+        <element name="TimeWindow"           positionX="386"  positionY="-18"  width="128" height="239"/>
+        <element name="TimeWindowException"  positionX="612"  positionY="-18"  width="128" height="119"/>
+        <element name="EmergencyContact"     positionX="-63"  positionY="270"  width="128" height="179"/>
+        <element name="IncidentLog"          positionX="160"  positionY="270"  width="128" height="164"/>
+        <element name="GPSTrace"             positionX="386"  positionY="270"  width="128" height="134"/>
+        <element name="NotificationLog"      positionX="612"  positionY="270"  width="128" height="164"/>
+    </elements>
+</model>
